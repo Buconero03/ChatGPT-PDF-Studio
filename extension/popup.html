@@ -1,0 +1,27 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>PCE Capture</title><style>
+body{font:14px Segoe UI,Arial,sans-serif;width:358px;padding:14px;color:#24384a;background:#f7fafc}h2{margin:0 0 7px}p{line-height:1.45;font-size:12px;color:#526674}label{display:block;font-weight:600;margin-top:11px}input[type=text],input[type=password]{box-sizing:border-box;width:100%;padding:9px;border:1px solid #bbc9d3;border-radius:6px;margin-top:5px}button{background:#134e73;color:white;border:none;padding:10px 13px;border-radius:6px;margin:9px 6px 0 0;cursor:pointer}button.alt{background:#64748b}button:disabled{opacity:.43;cursor:not-allowed}button[hidden],[hidden]{display:none!important}.check{display:flex;gap:8px;align-items:center;font-weight:500}.notice{color:#945416}#status{white-space:pre-wrap;word-break:break-word;background:#e8f0f5;padding:9px;border-radius:7px;font-size:12px;max-height:85px;overflow:auto}#recoveryStatus{white-space:pre-wrap;word-break:break-word;background:#e8f0f5;padding:9px;border-radius:7px;font-size:12px;max-height:150px;overflow:auto}hr{border:none;border-top:1px solid #cad7dd;margin:15px 0}.choice{display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid #c3d1db;border-radius:7px;margin:8px 0;background:white;cursor:pointer}.choice input{margin-top:3px}.choice strong{font-size:13px}.choice small{display:block;color:#526674;font-weight:400;margin-top:3px;line-height:1.45}.choice:has(input:checked){border-color:#12608c;background:#eaf5fc}#modePanel{margin:10px 0}#sessionBanner{background:#edf3f7;border:1px solid #b5cedd;padding:11px;border-radius:7px;line-height:1.4;font-weight:600}#sessionBanner.active{background:#fff3dd;border-color:#d5a35a}#startRecovery{width:100%}#stopRecovery{width:100%;background:#964e35}.subhead{font-size:12px;margin-top:14px;margin-bottom:5px;color:#405468}
+</style></head><body><h2>Project Continuity Engine v1.12.0</h2><p>Archivio locale. Una sola sessione di recupero alla volta, anche tra finestre diverse.</p>
+<label>Token locale<input id="token" type="password" autocomplete="off" placeholder="Dal terminale PCE"></label>
+<label>Progetto (ID)<input id="projectId" type="text" value="default" maxlength="64"></label>
+<label class="check"><input id="enabledChatGPT" type="checkbox"> Acquisisci ChatGPT</label>
+<label class="check"><input id="enabledGemini" type="checkbox"> Acquisisci Gemini</label>
+<button id="save">Salva impostazioni</button><button id="export" class="alt">Genera PDF base</button>
+<hr><h3>Recupero cronologia</h3>
+<div id="sessionBanner" role="status">Controllo della sessione…</div>
+<div id="modePanel">
+ <p class="subhead"><strong>Scegli una sola modalità</strong> prima di avviare:</p>
+ <label class="choice"><input type="radio" name="recoveryMode" value="snapshot" checked><span><strong>Diretta — nuova modalità consigliata</strong><small>Recupera la chat corrente senza scorrere; può proseguire in una scheda in secondo piano e riprendere dopo una sospensione. Usa endpoint interni non garantiti da OpenAI.</small></span></label>
+ <label class="choice"><input type="radio" name="recoveryMode" value="manual"><span><strong>Assistita — consigliata</strong><small>Scorri tu la chat verso l'alto. PCE salva i nuovi messaggi visualizzati. È la modalità che ha già superato i 6 ID.</small></span></label>
+ <label class="choice"><input type="radio" name="recoveryMode" value="auto"><span><strong>Automatica — scheda attuale</strong><small>Sperimentale: PCE invia eventi rotellina CDP. Chrome mostrerà un avviso di debug. Evita DevTools sulla stessa scheda.</small></span></label>
+ <label class="choice"><input type="radio" name="recoveryMode" value="dedicated"><span><strong>Automatica — finestra separata</strong><small>Sperimentale con CDP. Se Chrome nasconde la finestra, la pagina va in pausa. Non garantisce recupero invisibile.</small></span></label>
+ <div id="urlArea" hidden><label>URL della chat (facoltativo se già aperta)<input id="recoveryUrl" type="text" autocomplete="off" placeholder="https://chatgpt.com/.../c/..."></label></div>
+ <button id="startRecovery">Avvia la modalità selezionata</button>
+</div>
+<button id="stopRecovery" hidden>Termina la sessione attiva</button>
+<p id="modeHelp">Per l'acquisizione assistita: chiudi questo pannello, scorri manualmente e poi riaprilo per terminare.</p>
+<p class="subhead"><strong>Recupero diretto — stato e importazione</strong></p>
+<div id="directStatus" style="white-space:pre-wrap;overflow:auto;background:#eef6ed;border:1px solid #c7d9c3;border-radius:6px;padding:10px;font-size:12px">Nessuna importazione.</div>
+<p class="subhead"><strong>Diagnostica</strong> (ultima sessione quando non è attiva)</p>
+<div id="recoveryStatus">Nessun recupero avviato.</div>
+<p class="notice">Il recupero diretto utilizza richieste della sessione ChatGPT soltanto dopo un click esplicito. Non acquisisce cookie o credenziali nel database PCE; salva i testi della chat in SQLite locale. Allegati e rami alternativi non sono garantiti.</p><p class="notice">CDP richiede il permesso di debug di Chrome. PCE usa solo Input.dispatchMouseEvent per la scheda autorizzata; non intercetta traffico di rete. Il recupero potrebbe non funzionare con DevTools aperti.</p><p class="notice">Gli ID osservati non equivalgono ai messaggi salvati. Il recupero non garantisce la copertura completa di ChatGPT/Gemini.</p>
+<div id="status">Non configurato.</div><script src="popup.js"></script></body></html>

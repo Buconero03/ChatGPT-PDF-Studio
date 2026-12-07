@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Continuity Engine</title>
+<link rel="stylesheet" href="/style.css"></head><body>
+<h1>Project Continuity Engine <small>v0.5 - Evidence-led Continuity</small></h1>
+<p>Archivio locale delle conversazioni ChatGPT / Gemini e continuità dei progetti. Nessun accesso alle API interne dei provider.</p>
+<main>
+<section class="panel"><h2>Accesso locale</h2><label for="token">Token di associazione</label><input id="token" type="password" autocomplete="off" placeholder="Copia il token dal terminale"><button id="connect">Collega e aggiorna</button><p class="notice">Il token resta soltanto in questa scheda (sessionStorage). Non inviarlo ad altri.</p><div class="status" id="status">Inserisci il token emesso dal server.</div></section>
+<section class="panel"><h2>Progetto</h2><label for="project">ID progetto</label><input id="project" value="default" maxlength="64"><button id="load">Mostra stato</button><button id="verify" class="secondary">Verifica archivio</button><p class="notice">La verifica controlla la consistenza interna, non certifica che tutta la chat originale sia stata acquisita.</p></section>
+<section class="panel wide"><h2>Selezione conversazione</h2>
+<p>Un archivio puo includere piu chat. Selezionane una: i PDF, il riepilogo e il prompt non conterranno messaggi di altri argomenti.</p>
+<label for="conversation">Conversazione da analizzare</label><select id="conversation"></select>
+<p id="conversation-info" class="notice">Premi Mostra stato per caricare l'elenco.</p>
+<div id="pce-strong-identity" role="status" aria-live="polite" style="border:2px solid #536e84;border-radius:8px;padding:12px;margin:12px 0;overflow-wrap:anywhere;line-height:1.55">NESSUNA CHAT SELEZIONATA. Nessun PDF puo essere generato.</div>
+<label style="font-size:0.94rem;display:flex;align-items:flex-start;gap:8px"><input id="pce-confirm-identity" type="checkbox" style="width:auto;margin-top:3px">Confermo che titolo, codice PCE e link corrispondono alla chat da esportare</label>
+</section><!-- PCE_IDENTITY_V192 -->
+<section class="panel wide" id="pce-audit-panel"><h2>Audit completezza · v1.2 — Provenienza provider</h2>
+<p>Verifica <strong>integrita locale, ruoli, indici cronologici, duplicati e potenziali frammenti</strong> sulla chat selezionata. Il test non dichiara completa una chat solo perche la richiesta API e terminata.</p>
+<button id="audit-completeness">Esegui audit della conversazione</button>
+<div id="audit-downloads"></div>
+<pre id="audit-output" style="white-space:pre-wrap">Nessun audit eseguito.</pre>
+<p class="notice">Nessuna richiesta al provider, nessun token o messaggio nel report: solo conteggi, indicatori e ID locali. Non altera SQLite.</p>
+</section>
+<section class="panel wide" id="pce-content-panel">
+<h2>Trascrizione strutturata · v1.3 (senza AI)</h2>
+<p>Conserva i testi restituiti dal provider, inclusi output tecnici degli strumenti, con ID, ruolo e ordine dei nodi.
+Gli allegati sono riferimenti, non file inclusi; messaggi nascosti e dati non restituiti restano non certificati.</p>
+<button id="provider-content-export">Genera e scarica Provider_Transcript.txt</button>
+</section>
+<section class="panel wide" id="pce-evidence-v14">
+<h2>Indice tecnico deterministico · v1.4 (senza AI)</h2>
+<p>Confronta tutti i nodi osservati, separa le esclusioni per visibilita dai testi mancanti e collega le chiamate ai risultati degli strumenti. Indicizza versioni, decisioni candidate e possibili troncamenti. Solo evidenze locali; non certifica la cronologia ChatGPT originale.</p>
+<button id="evidence-build-v14">Genera indice e report tecnico</button>
+<pre id="evidence-result-v14">Nessuna analisi eseguita.</pre>
+<div id="evidence-downloads-v14"></div>
+</section>
+<section class="panel"><h2>Esporta</h2><p>PDF riepilogativo oppure PDF con tutti i messaggi raccolti. JSON completo e Markdown del progetto sono rigenerati insieme al PDF.</p><button id="summary">Genera PDF riassuntivo</button><button id="full">Genera PDF integrale completo</button><div id="downloads"></div></section>
+<section class="panel wide" id="archive-first-v15"><h2>Archivio integrale → ricostruzione tecnica · v1.6 (senza AI)</h2>
+<p>Con un clic: crea prima il PDF integrale di <strong>tutti i testi normalizzati acquisiti</strong>,
+le chiamate e i risultati degli strumenti, i metadati disponibili e le revisioni locali.
+I contenuti non acquisiti e gli allegati non disponibili sono segnalati. Poi costruisce il report tecnico e il prompt,
+senza modificare l'archivio originale.</p>
+<button id="full-bundle-v15">Genera PDF integrale, stato tecnico e prompt</button>
+<p>La ricostruzione usa i testi dello snapshot e cita i nodi originali. Distingue log utente, output strumenti e dichiarazioni dell’assistente; non verifica i sorgenti allegati.</p>
+<pre id="full-bundle-status-v15">Pronto: nessuna generazione in corso.</pre>
+<div id="full-bundle-downloads-v15"></div>
+</section>
+<section class="panel wide"><h2>Un clic: PDF + riepilogo tecnico + prompt di ripresa</h2>
+<p>Esamina <strong>tutti i messaggi presenti nel database</strong>. Per le chat storiche usa il pulsante <strong>Avvia recupero</strong> nell'estensione Chrome mentre la conversazione e aperta. Non serve esportare manualmente i dati. Il recupero resta limitato ai messaggi accessibili nell'interfaccia. Senza un modello locale produce un rapporto di evidenze, <strong>non un riepilogo AI semantico</strong>.</p>
+<p>La generazione integrale e deterministica: nessuna API AI o modello richiesto.</p>
+<p>Il PDF integrale viene <strong>sempre</strong> generato, anche quando contiene migliaia di pagine.</p>
+<button id="analyze">Genera archivio completo e poi sintesi</button>
+<button id="copy-prompt" class="secondary" disabled>Copia il prompt di continuita</button>
+<p class="notice">Il recupero storico non dimostra la completezza dei messaggi originali. Non legge messaggi nascosti dalla piattaforma. I risultati AI sono bozze da verificare; la generazione può essere impegnativa su grandi archivi.</p>
+<div id="analysis-downloads"></div><pre id="analysis-result">Nessuna analisi eseguita.</pre></section>
+<section class="panel"><h2>Checkpoint manuale</h2><label for="cp-title">Titolo</label><input id="cp-title" value="Checkpoint architetturale"><label for="cp-body">Decisioni, risultati e prossimi passi</label><textarea id="cp-body"></textarea><button id="checkpoint">Salva checkpoint</button></section>
+<section class="panel wide"><h2>Progetti archiviati</h2><ul id="projects"></ul></section>
+<section class="panel wide"><h2>Stato e segnali tecnici</h2><pre id="state">Nessun progetto caricato.</pre></section>
+</main><script src="/app.js"></script>
+
+</body></html>

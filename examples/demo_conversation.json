@@ -1,0 +1,12 @@
+{
+  "project_id":"demo_compiler",
+  "source":"demo",
+  "conversation_id":"demo-first-chat",
+  "title":"Esempio di progetto compilatore",
+  "url":"https://example.invalid/local-demo",
+  "messages":[
+    {"message_key":"demo-1","role":"user","content":"Vogliamo implementare il parser incrementale nella versione V0.3.1. Vincolo: niente regressioni Windows."},
+    {"message_key":"demo-2","role":"assistant","content":"Decisione: utilizzare un AST stabile. TEST: PASS 12/12 sul parser. TODO: completare il resolver dei moduli."},
+    {"message_key":"demo-3","role":"user","content":"Il benchmark di riferimento è 1.8 ms. Prossimo passo: test di concorrenza e generazione report."}
+  ]
+}

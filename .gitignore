@@ -1,0 +1,54 @@
+# Private PCE runtime data, SQLite databases, tokens, and exported transcripts/PDFs
+pce_data/
+**/.local_access_token
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+*.pdf
+
+# Historical local backup directories and archives
+backup_before_*/
+extension_backup_*/
+pce_code_backup_*/
+pce_v03_backup_*/
+*.zip
+*.tar.gz
+*.7z
+*.bak
+
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Secrets, environment files, cookies, and browser profiles
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+*cookies*.txt
+*.cookies
+browser_profile/
+chrome_profile/
+User Data/
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+Thumbs.db

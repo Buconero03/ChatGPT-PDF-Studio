@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Project Continuity Engine - Safe Capture",
+  "short_name": "PCE Capture",
+  "version": "1.12.0",
+  "description": "Local conversation capture with bounded auto-resume, independent of popup and tab focus.",
+  "permissions": [
+    "alarms",
+    "debugger",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://gemini.google.com/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "dom_adapter.js",
+        "recovery_logic.js",
+        "virtualized_capture.js",
+        "auto_sweep.js",
+        "capture.js",
+        "direct_snapshot_core.js",
+        "direct_resilience.js",
+        "direct_snapshot.js"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ]
+}
