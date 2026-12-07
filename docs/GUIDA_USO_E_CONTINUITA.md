@@ -1,8 +1,8 @@
-# Guida all'uso di Project Continuity Engine (PCE) e alla continuità dei progetti
+# Guida all'uso di ChatGPT PDF Studio e alla continuità dei progetti
 
-Questa guida pratica spiega come usare **Project Continuity Engine (PCE)** nel lavoro quotidiano e come sfruttare i suoi **export integrali**, le **sintesi tecniche** e i **prompt di continuità** per riprendere progetti software complessi in una nuova conversazione AI senza perdere contesto, codice o decisioni architetturali.
+Questa guida pratica spiega come usare **ChatGPT PDF Studio** (basato sul pacchetto interno `pce`) nel lavoro quotidiano per acquisire conversazioni ChatGPT lunghe, esportare PDF strutturati e sfruttare le **sintesi tecniche** e i **prompt di continuità** per riprendere progetti software complessi in una nuova chat senza perdere contesto, codice o decisioni architetturali.
 
-> **Nota importante:** PCE opera in locale su Windows (`http://127.0.0.1:8765`), non ha alcuna affiliazione ufficiale con OpenAI o Google e non può garantire che il provider restituisca sempre il 100% della cronologia originale (ad esempio allegati binari o messaggi non accessibili). Per questo distingue sempre tra archivio integrale raccolto, audit tecnico e sintesi opzionale.
+> **Nota importante:** ChatGPT PDF Studio opera in locale su Windows (`http://127.0.0.1:8765`), non ha alcuna affiliazione ufficiale con OpenAI o Google e non può garantire che il provider restituisca sempre il 100% della cronologia originale (ad esempio allegati binari o messaggi non accessibili). Per questo distingue sempre tra archivio integrale raccolto, audit tecnico e sintesi opzionale. *(Nota: i titoli dell'interfaccia web locale, della popup dell'estensione e il pacchetto Python `pce` mantengono i nomi interni originali.)*
 
 ---
 

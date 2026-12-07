@@ -9,6 +9,7 @@ pce_data/
 *.db-wal
 *.db-shm
 *.pdf
+!examples/demo_conversation_export.pdf
 
 # Historical local backup directories and archives
 backup_before_*/

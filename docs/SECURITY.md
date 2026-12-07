@@ -1,37 +1,38 @@
-# Security and privacy model — v0.1
+# Security and Privacy Architecture — ChatGPT PDF Studio
 
-## Security boundary
+> **Internal Package Note:** **ChatGPT PDF Studio** runs on the internal `pce` Python package and Chrome extension (`extension/manifest.json` `version = "1.12.0"`).
 
-- HTTP server binds to `127.0.0.1` only. It refuses non-loopback configuration.
-- A randomly generated 48-ish byte URL-safe token is required for private HTTP endpoints and MCP-over-HTTP.
-- Browser acquisition is **disabled by default** and must be enabled separately for ChatGPT and Gemini.
-- Chrome extension matches only supported chat domains; it cannot run on arbitrary pages.
-- Content script uses Chrome `ISOLATED` world; **no** script injected into page JavaScript; no `fetch`, `XMLHttpRequest`, WebSocket or React monkeypatching.
-- It does not calculate or alter platform token counts, intercept provider API traffic, modify messages or prevent chat navigation.
-- Acquisition batches are capped at 100 messages and 0.9 million characters per scan, debounced and processed at least ~3.5 seconds apart.
-- Backend limits HTTP JSON bodies to 2 MB and approximately 60 requests/minute/path.
-- Invalid Origin and Host headers are rejected; local extension traffic requires a private token.
-- Database is SQLite WAL, with transactional message revisions; source messages are treated as untrusted **data**, not program instructions.
-- PDF HTML markup is escaped to avoid user-supplied XML/HTML rendering as tags.
-- `project_id` and download names are validated to avoid path traversal.
+---
 
-## Known limitations / risks
+## 1. Local-First Security Boundaries
 
-1. Local SQLite and JSON/PDF files are **not encrypted at rest**. Use Windows BitLocker or an encrypted volume and restrict file permissions. Anyone with filesystem access can read them.
-2. The pairing token is stored in Chrome extension local storage and printed in the terminal at startup. Protect access to the computer and browser profile. Do not post the token in bug reports.
-3. The dashboard stores its token only in browser `sessionStorage`; the extension stores its token with `chrome.storage.local`.
-4. Host DOM selectors may change, and virtualization can remove messages from the page before they are captured. **Complete capture is not guaranteed.** This is why the archive flags `source_completeness_verified: false`.
-5. The extension does not automatically scroll through a chat. Do not rely on historical backfill from the visible web page alone.
-6. Local loopback token authentication is NOT a replacement for OAuth, HTTPS, CSRF and tenant isolation required for a publicly deployed MCP server.
-7. The HTTP MCP endpoint is a local prototype implementing a small JSON-RPC subset, not a certified endpoint for the newest MCP protocol or commercial deployment.
-8. Avoid leaving a malicious webpage open with an unrelated extension that has broad page permissions; hostile extensions with access to local storage may steal data.
-9. Captured conversations can contain secrets, source code, or personal data. User consent and data retention / deletion controls must be addressed before any distribution.
-10. The current offline summary is extractive, NOT a semantic AI-generated account. False negatives/positives are possible in keyword matching.
+- **Strict Loopback Binding (`pce/server.py`):** `PceServer.__init__` accepts only `127.0.0.1` or `localhost` and raises a `ValueError` for any non-loopback address. Default endpoint: `http://127.0.0.1:8765`.
+- **Pairing Token Authentication (`pce/store.py`, `pce/server.py`):**
+  - On first startup, `Store.token()` creates `<PCE_HOME>/.local_access_token` (`secrets.token_urlsafe(36)`, exclusive file creation, `0o600` permissions on POSIX).
+  - All private `/api/*` and `/mcp` endpoints enforce constant-time `hmac.compare_digest` verification via `X-PCE-Token` or `Authorization: Bearer`.
+- **Host, Origin, and CSP Enforcement (`pce/server.py`):**
+  - `RequestHandler._precheck()` rejects unexpected `Host` headers (HTTP `403`) and restricts CORS `Origin` headers to `chrome-extension://*` or `http://127.0.0.1:<port>`.
+  - Dashboard HTML/JS/CSS responses include `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'`.
+- **Rate Limiting & Payload Bounds (`pce/server.py`):**
+  - `POST` requests require `Content-Length <= 2,000,000` bytes; `Transfer-Encoding: chunked` is rejected (HTTP `411`).
+  - Rolling 60-second per-path rate limits: `180` requests/min for `/api/ingest` and `/api/content/batch`, and `60` requests/min for all other `POST` paths (returning HTTP `429` with `Retry-After`).
+- **Chrome MV3 Isolation & Scoped Permissions (`extension/manifest.json`):**
+  - Content scripts execute in `world: "ISOLATED"`. No script is injected into the page context, and no `fetch`, `XMLHttpRequest`, `WebSocket`, or React state monkeypatching is performed.
+  - Host permissions are restricted to `https://chatgpt.com/*`, `https://chat.openai.com/*`, `https://gemini.google.com/*`, and `http://127.0.0.1:8765/*`.
+  - Declared permissions (`alarms`, `debugger`, `storage`, `tabs`): `debugger` is used solely by `extension/cdp_wheel.js` to dispatch `Input.dispatchMouseEvent` (`mouseWheel`) on an active authorized ChatGPT recovery tab; `Runtime.evaluate`, `Network`, and `Fetch` CDP domains are never invoked.
+- **Ephemeral Browser Session Credentials (`extension/direct_snapshot.js`):**
+  - Direct capture calls same-origin `GET /api/auth/session` to authorize same-origin `GET /backend-api/...` reads inside the browser tab.
+  - In-memory `bearer` and `accountId` variables are cleared in `finally` blocks and are never sent to `127.0.0.1:8765` or persisted in SQLite.
+- **Input, Path, and Markup Safety:**
+  - `project_id` is validated against `^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$` and download filenames are strictly allowlisted.
+  - ReportLab paragraph text is HTML-escaped, NUL bytes are stripped, and diagnostic excerpt helpers (`evidence_engine.py`, `continuity_reconstruction.py`, `continuity.py`, `quality_summary.py`) redact common secret/token patterns (`sk-...`, `AIza...`, `gh*_...`, `Bearer ...`, `pairing token`).
 
-## Before shipping to OpenAI / Google
+---
 
-- Build a standards-conformant remote MCP deployment using the current SDK and authenticated HTTPS endpoints with OAuth scopes.
-- Implement per-user encrypted storage, key rotation, permissions, privacy policy, export/delete controls, retention controls and audit logging.
-- Test with actual authenticated ChatGPT and Gemini UX builds on the target browser. Chrome selectors are provisional.
-- Run security assessment against DNS rebinding, malicious browser extensions, replay, denial-of-service, prompt injection, HTML injection, sensitive-content logging, and malicious file content.
-- Conduct performance and soak tests of the capture code and verify no measurable browser regression.
+## 2. Known Security & Privacy Limitations
+
+1. **No Encryption at Rest:** `pce_data/continuity.sqlite3`, `pce_data/.local_access_token`, and exported JSON/PDF/Markdown files are stored unencrypted on disk. Protect the host machine with OS-level encryption (e.g., Windows BitLocker) and restrictive user permissions.
+2. **Browser Token Storage:** The local dashboard stores the pairing token in `sessionStorage`, while the Chrome extension stores it in `chrome.storage.local`. Anyone with access to the OS user session or browser profile can read stored conversations and tokens.
+3. **Provider Acquisition Boundaries:** Direct capture relies on internal ChatGPT web endpoints (`/backend-api/conversation/...`) that are not guaranteed by OpenAI and may fail with HTTP `401`/`403`/`429` or format changes. DOM capture can only observe turns rendered into the viewport.
+4. **Prototype MCP Endpoint:** The local `/mcp` JSON-RPC endpoint is intended exclusively for loopback testing; it has no OAuth layer and must never be forwarded or exposed to the public Internet.
+5. **No Official Affiliation:** ChatGPT PDF Studio is an independent local tool and has no official affiliation with, review by, or endorsement from OpenAI or Google.
